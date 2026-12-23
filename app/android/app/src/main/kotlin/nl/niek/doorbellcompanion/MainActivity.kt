@@ -71,6 +71,9 @@ class MainActivity : FlutterActivity() {
                 }
                 if (hasActiveCallOrRing()) {
                     Log.i("DoorbellCompanion", "Ignoring camera deep link while a call or ring is active")
+                    if (CallActivity.activeCall != null) {
+                        bringActiveCallToFront()
+                    }
                     return
                 }
                 val keyguard = getSystemService(KeyguardManager::class.java)
@@ -87,6 +90,13 @@ class MainActivity : FlutterActivity() {
                 openCameraDeepLink(cameraId)
             }
         }
+    }
+
+    private fun bringActiveCallToFront() {
+        startActivity(
+            Intent(this, CallActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+        )
     }
 
     private fun hasActiveCallOrRing(): Boolean =
